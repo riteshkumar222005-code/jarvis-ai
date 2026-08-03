@@ -1,8 +1,11 @@
 import os
+import webbrowser
+import urllib.parse
 
 from speak import speak
 from ai import ask_ai
 from weather import get_weather
+from responses import thinking
 
 
 def execute(command):
@@ -208,6 +211,86 @@ def execute(command):
         return response
 
     # ===============================
+    # GOOGLE SEARCH
+    # ===============================
+
+    elif (
+        "search" in command
+        or "google" in command
+    ):
+
+        query = command
+
+        words = [
+            "search",
+            "google",
+            "for",
+            "on",
+            "please"
+        ]
+
+        for word in words:
+            query = query.replace(word, "")
+
+        query = query.strip()
+
+        if query == "":
+            response = "What should I search for?"
+
+        else:
+            response = f"Searching Google for {query}"
+
+            url = (
+                "https://www.google.com/search?q="
+                + urllib.parse.quote(query)
+            )
+
+            webbrowser.open(url)
+
+        speak(response)
+
+        return response
+    # ===============================
+    # YOUTUBE SEARCH
+    # ===============================
+
+    elif (
+        "youtube" in command
+        or "play" in command
+    ):
+
+        query = command
+
+        words = [
+            "youtube",
+            "play",
+            "on",
+            "search"
+        ]
+
+        for word in words:
+            query = query.replace(word, "")
+
+        query = query.strip()
+
+        if query == "":
+            response = "What should I search on YouTube?"
+
+        else:
+            response = f"Opening YouTube for {query}"
+
+            url = (
+                "https://www.youtube.com/results?search_query="
+                + urllib.parse.quote(query)
+            )
+
+            webbrowser.open(url)
+
+        speak(response)
+
+        return response
+
+    # ===============================
     # EXIT
     # ===============================
 
@@ -227,7 +310,7 @@ def execute(command):
 
         try:
 
-            speak("Let me think.")
+            speak(thinking())
 
             answer = ask_ai(command)
 

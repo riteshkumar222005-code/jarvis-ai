@@ -1,9 +1,12 @@
 import threading
+from datetime import datetime
+
+
 from boot import BootScreen
 from gui import JarvisGUI
 from voice import listen
 from commands import execute
-
+from speak import speak
 
 class Jarvis:
 
@@ -35,7 +38,31 @@ class Jarvis:
             if command == "exit":
                 break
 
+    # ===========================
+    # STARTUP GREETING
+    # ===========================
+
+    def startup(self):
+
+        hour = datetime.now().hour
+
+        if hour < 12:
+            greeting = "Good morning"
+        elif hour < 18:
+            greeting = "Good afternoon"
+        else:
+            greeting = "Good evening"
+
+        speak(
+            f"{greeting}, Ritesh. "
+            "Systems are online. "
+            "All modules are working perfectly. "
+            "How can I help you today?"
+        )
+
     def run(self):
+
+        self.startup()
 
         threading.Thread(
             target=self.assistant,
