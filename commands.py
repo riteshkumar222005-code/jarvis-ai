@@ -6,6 +6,7 @@ from speak import speak
 from ai import ask_ai
 from weather import get_weather
 from responses import thinking
+from memory import remember, recall
 
 
 def execute(command):
@@ -285,6 +286,57 @@ def execute(command):
             )
 
             webbrowser.open(url)
+
+        speak(response)
+
+        return response
+# ===============================
+# REMEMBER
+# ===============================
+
+    elif command.startswith("remember"):
+
+        text = command.replace("remember", "").strip()
+
+        if " is " in text:
+
+            key, value = text.split(" is ", 1)
+
+            key = key.strip()
+
+            if key.startswith("my "):
+                key = key[3:]
+            value = value.strip()
+
+            remember(key, value)
+
+            response = f"I'll remember that your {key} is {value}."
+
+        else:
+
+            response = "Please say it like: Remember my favorite color is black."
+
+        speak(response)
+
+        return response
+
+    # ===============================
+    # RECALL
+    # ===============================
+
+    elif command.startswith("what is my"):
+
+        key = command.replace("what is my", "").strip()
+
+        value = recall(key)
+
+        if value:
+
+            response = f"Your {key} is {value}."
+
+        else:
+
+            response = f"I don't remember your {key} yet."
 
         speak(response)
 
