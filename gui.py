@@ -10,9 +10,8 @@ ctk.set_default_color_theme("blue")
 
 class JarvisGUI:
 
-    def __init__(self):
-
-        self.root = ctk.CTk()
+    def __init__(self, root):
+        self.root = root
         self.root.title("JARVIS AI")
         self.root.geometry("900x600")
         self.root.configure(fg_color="#050816")
@@ -118,7 +117,6 @@ class JarvisGUI:
         self.chatbox.insert("end", "Jarvis: Welcome Ritesh!\n")
         self.chatbox.configure(state="disabled")
 
-        self.animate()
         self.animate()
         self.update_dashboard()
     # ---------------------------

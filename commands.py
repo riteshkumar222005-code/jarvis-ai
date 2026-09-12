@@ -1,12 +1,60 @@
+
 import os
+import json
 import webbrowser
 import urllib.parse
+from abc import ABC, abstractmethod
 
 from speak import speak
 from ai import ask_ai
 from weather import get_weather
 from responses import thinking
 from memory import remember, recall
+
+
+class response(ABC):
+    """Abstract response interface used by voice-command handlers."""
+
+    @abstractmethod
+    def speak(self):
+        """Return a spoken version of the response."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def to_dict(self):
+        """Serialize the response to a dictionary for logging or APIs."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def __str__(self):
+        """Human-readable response text."""
+        raise NotImplementedError
+
+
+class TextResponse(response):
+    """Concrete response object that carries useful text and metadata."""
+
+    def __init__(self, text, status="ok", action=None):
+        self.text = text
+        self.status = status
+        self.action = action
+
+    def speak(self):
+        speak(self.text)
+        return self.text
+
+    def to_dict(self):
+        return {
+            "text": self.text,
+            "status": self.status,
+            "action": self.action,
+        }
+
+    def __str__(self):
+        return self.text
+
+    def __bool__(self):
+        return bool(self.text)
 
 
 def execute(command):
@@ -306,6 +354,7 @@ def execute(command):
 
             if key.startswith("my "):
                 key = key[3:]
+
             value = value.strip()
 
             remember(key, value)
@@ -324,9 +373,14 @@ def execute(command):
     # RECALL
     # ===============================
 
-    elif command.startswith("what is my"):
+    elif (
+        command.startswith("what is my")
+        or command.startswith("is my")
+    ):
 
-        key = command.replace("what is my", "").strip()
+        key = command.replace("what is my", "")
+        key = key.replace("is my", "")
+        key = key.strip()
 
         value = recall(key)
 
